@@ -36,9 +36,10 @@ func feeByMap(area string) (int, error) {
 	return fee, nil
 }
 
-// Keep the map + comma-ok lookup for production code because adding or updating
-// area fees is data-driven and avoids growing a long switch statement across handlers.
-func main() {
+// Keep the map + comma-ok lookup because adding or changing area fees is data-driven
+// and avoids growing a long switch block across handlers.
+func RunFeeLookup() {
+	fmt.Println("=== Exercise 1: Fee Lookup Two Ways ===")
 	areas := []string{"Bole", "Kazanchis", "Piassa", "Megenagna", "Ayat"}
 	for _, area := range areas {
 		f1, err1 := feeBySwitch(area)

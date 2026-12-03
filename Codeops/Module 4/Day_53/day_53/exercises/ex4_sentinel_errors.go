@@ -5,48 +5,15 @@ import (
 	"fmt"
 )
 
-var (
-	ErrEmptyOrder   = errors.New("order has no items")
-	ErrUnservedArea = errors.New("unserved delivery area")
-)
-
-type Dish struct {
-	Name        string
-	PriceSantim int
-}
-
-type Order struct {
-	ID    int
-	Items []Dish
-	Area  string
-}
-
-func lookupAreaFee(area string) (int, error) {
-	switch area {
-	case "Bole":
-		return 3000, nil
-	case "Kazanchis":
-		return 3500, nil
-	case "Piassa":
-		return 4000, nil
-	case "Megenagna":
-		return 4500, nil
-	default:
-		return 0, fmt.Errorf("area lookup for %q: %w", area, ErrUnservedArea)
-	}
-}
+var ErrEmptyOrder = errors.New("order has no items")
 
 func (o Order) TotalSantim() (int, error) {
 	if len(o.Items) == 0 {
 		return 0, ErrEmptyOrder
 	}
 
-	subtotal := 0
-	for _, item := range o.Items {
-		subtotal += item.PriceSantim
-	}
-
-	fee, err := lookupAreaFee(o.Area)
+	subtotal := o.SubtotalSantim()
+	fee, err := feeByMap(o.Area)
 	if err != nil {
 		return 0, fmt.Errorf("order %d total: %w", o.ID, err)
 	}
@@ -76,7 +43,8 @@ func checkOrder(o Order) {
 	fmt.Printf("Order %d valid total: %d santim\n", o.ID, total)
 }
 
-func main() {
+func RunSentinelErrors() {
+	fmt.Println("\n=== Exercise 4: Sentinel Errors & errors.Is ===")
 	checkOrder(Order{ID: 1, Items: []Dish{{Name: "ክትፎ", PriceSantim: 26000}}, Area: "Bole"})
 	checkOrder(Order{ID: 2, Items: nil, Area: "Bole"})
 	checkOrder(Order{ID: 3, Items: []Dish{{Name: "ሽሮ ወጥ", PriceSantim: 11000}}, Area: "Ayat"})
